@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>愛到卡慘死</title>
+<meta name="claude:search" content="台灣八點檔風格的女性向戀愛模擬遊戲，玩家扮演女主角，職業開場隨機抽籤，在三十天內攻略五位不同性格的男主角。包含職業升遷、體力與壓力的健康管理、NPC 好感度、送禮與狗血劇情事件。畫面像電視連續劇的寫實人物特寫加上字幕框，酒紅色調，人物頭像可換成自己的照片。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 灑狗血、熱鬧、誇張，像週五晚上的八點檔
+   IDEA: 電視連續劇畫面——人物大特寫＋字幕條＋劇名字卡
+   PICTURE: 角色半身特寫與對白框佔滿主舞台
+   COLOUR/TYPE: 酒紅幕布、珍珠白字幕框、豔桃紅重點；Noto Serif TC 900 當劇名字
+   LAYOUT: 上方狀態列、左主舞台、右人物關係表；窄螢幕直排 */
+:root{color-scheme:dark;--bg:#2a0712;--bg2:#46101f;--deep:#1a040b;--paper:#fff4e8;--ink:#2a0710;--hi:#ff4f7e;--gold:#f0c35a;--mut:#e7c4cc;--line:#6b2236}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff3f5;font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC",serif;margin:0;line-height:1.1}
+button{font:inherit;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg2);color:#fff;padding:8px 12px;cursor:pointer;text-align:center}
+button:hover{border-color:var(--hi)}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}button.pri{background:var(--hi);border-color:var(--hi);font-weight:700}
+button small{display:block;font-size:13px;color:var(--mut);font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px max(3vw,14px);background:var(--deep);border-bottom:3px solid var(--hi)}
+.logo{font:900 22px "Noto Serif TC",serif;color:var(--paper);text-shadow:2px 2px 0 var(--hi);margin-right:auto}
+.chip{font-size:14px;color:var(--mut);white-space:nowrap}.chip b{color:#fff;font-size:16px}
+.bar{width:84px;height:10px;background:#ffffff1c;border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:4px}
+.bar i{display:block;height:100%;background:var(--hi);transition:width .3s}.bar.g i{background:#6fd39b}
+</style>
+<header class="top">
+  <div class="logo">愛到卡慘死</div>
+  <span class="chip" id="sDay"></span><span class="chip" id="sMoney"></span>
+  <span class="chip" id="sStam"></span><span class="chip" id="sStress"></span><span class="chip" id="sJob"></span>
+</header>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;padding:18px max(3vw,14px) 40px;max-width:1240px;margin:0 auto}
+@media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}}
+.scene{position:relative;border-radius:14px 14px 0 0;overflow:hidden;min-height:330px;display:flex;align-items:flex-end;justify-content:center;
+background:conic-gradient(from 200deg at 50% -10%,#0000 0 10deg,#ff4f7e22 10deg 22deg,#0000 22deg 34deg,#f0c35a18 34deg 44deg,#0000 44deg),radial-gradient(ellipse at 50% 35%,#8f1d3e 0%,#4a1021 48%,#1a040b 100%)}
+.place{position:absolute;top:12px;left:14px;font:700 14px "Noto Serif TC",serif;background:#0008;padding:4px 12px;border-radius:4px;border-left:3px solid var(--hi)}
+#pic{width:100%;display:flex;justify-content:center}.por{width:min(290px,72%);display:block;filter:drop-shadow(0 12px 18px #0009)}.por svg{display:block;width:100%}.por img.ph{display:block;width:100%;aspect-ratio:5/6;object-fit:cover;border-radius:12px 12px 0 0;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.dlg{position:relative;background:var(--paper);color:var(--ink);border-radius:0 0 14px 14px;padding:28px 22px 20px;min-height:132px;cursor:pointer;font-size:18px;box-shadow:0 12px 30px #0009}
+.who{position:absolute;top:-17px;left:18px;background:var(--hi);color:#fff;font:900 17px "Noto Serif TC",serif;padding:4px 16px;border-radius:6px}
+.who:empty{display:none}.dlg.nar{color:#5a2333;font-style:italic}
+.dlg.big{font:900 clamp(20px,3vw,25px)/1.45 "Noto Serif TC",serif;color:#a0102f}
+.more{position:absolute;right:16px;bottom:8px;font-size:13px;color:#a0546a}
+.shake{animation:sh .45s}
+@keyframes sh{0%,100%{transform:none}20%{transform:translate(-8px,2px)}40%{transform:translate(7px,-2px)}60%{transform:translate(-5px,1px)}80%{transform:translate(3px,0)}}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:16px}
+.acts .wide{grid-column:1/-1;text-align:left}
+.acts h3{grid-column:1/-1;font-size:18px;color:var(--gold)}
+</style>
+<main class="game">
+<section>
+  <div class="scene" id="scene"><div class="place" id="place"></div><div id="pic"></div></div>
+  <div class="dlg" id="dlg"><div class="who" id="who"></div><div id="txt"></div><div class="more" id="more"></div></div>
+  <div class="acts" id="acts"></div>
+</section>
+
+<style>
+.side{display:grid;gap:14px;align-content:start}
+.card{background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:14px 14px 6px}
+.card h2{font-size:18px;color:var(--gold);margin-bottom:6px}
+.rel{display:grid;grid-template-columns:42px minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid #ffffff12}
+.av{padding:0;min-height:0;width:44px;height:52px;border:0;background:none;grid-row:span 2;border-radius:8px;overflow:hidden}.av svg,.av img{width:100%;height:100%;display:block;object-fit:cover}
+.rel b{font-size:15px}.rel span{font-size:13px;color:var(--mut)}
+.hb{height:8px;background:#ffffff1c;border-radius:5px;overflow:hidden}.hb i{display:block;height:100%;background:linear-gradient(90deg,var(--hi),var(--gold))}
+.note{font-size:13px;color:var(--mut);padding:6px 0 10px}
+</style>
+<aside class="side">
+  <div class="card"><h2>男主角</h2><div id="leads"></div></div>
+  <div class="card"><h2>身邊的人</h2><div id="npcs"></div></div>
+  <div class="card"><h2>我</h2><div id="meRow"></div><div class="note" id="inv"></div></div>
+  <div class="card"><h2>人物照片</h2><p class="note">點任何人物的小頭像，就能換成妳自己準備的照片（只存在這個瀏覽器）。</p><button id="phReset" style="margin-bottom:12px;width:100%">全部換回預設立繪</button><input type="file" id="phf" accept="image/*" hidden></div>
+</aside>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 20%,#5a1328,#1a040bf7 70%);display:flex;align-items:flex-start;justify-content:center;padding:clamp(20px,6vh,60px) 16px;z-index:9;overflow:auto}
+.ov[hidden]{display:none}
+.box{max-width:760px;width:100%}
+.title{font:900 clamp(46px,10vw,88px)/1.05 "Noto Serif TC",serif;color:var(--paper);text-shadow:4px 4px 0 var(--hi)}
+.sub{font-size:18px;color:var(--mut);margin:10px 0 22px}
+.box label{display:block;font-weight:700;margin:16px 0 8px}
+.box input{font:inherit;font-size:17px;width:min(320px,100%);min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--deep);color:#fff;padding:8px 12px}
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.jobs button{text-align:left}.jobs button[aria-pressed=true]{border-color:var(--hi);background:#6b1a33}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.endt{font:900 clamp(34px,7vw,60px)/1.1 "Noto Serif TC",serif;color:var(--gold);margin:8px 0 14px}
+.endp{font-size:18px;line-height:1.8}
+#toast{position:fixed;right:14px;bottom:14px;display:grid;gap:6px;z-index:10;pointer-events:none}
+#toast div{background:var(--paper);color:var(--ink);padding:6px 12px;border-radius:8px;font-size:14px;font-weight:700;box-shadow:0 4px 12px #0007}
+</style>
+<div class="ov" id="start"><div class="box">
+  <div class="title">愛到卡慘死</div>
+  <p class="sub">台灣八點檔戀愛模擬。三十天，五個男人，一個不認輸的女人。</p>
+  <label for="nm">女主角的名字</label><input id="nm" maxlength="8" value="陳家鳳">
+  <p class="note" style="font-size:15px;margin-top:14px">妳的職業由命運決定——開場時抽籤：秘書、護理師、小吃攤或記者，抽到什麼就是什麼。</p>
+  <div class="row"><button class="pri" id="go">抽籤，開始這齣戲</button><button id="ld">讀取存檔</button></div>
+</div></div>
+<div class="ov" id="end" hidden><div class="box">
+  <p class="sub" style="margin:0">— 大結局 —</p><div class="endt" id="endT"></div><p class="endp" id="endP"></p>
+  <p class="note" id="endS"></p><div class="row"><button class="pri" id="again">再演一次</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SLOT=['早上','下午','晚上'],TH=[25,55,85],EXP=[0,100,260,480];
+const ITEMS={bento:['手作便當',200],amulet:['廟口平安符',300],rose:['九十九朵紅玫瑰',600],liquor:['金門高粱',900],watch:['名牌手錶',3000]};
+const JOBS={
+ sec:{n:'江氏集團秘書',d:'豪門辦公室，天天見到總裁',lv:['小秘書','特助','經理','副總經理'],pay:[1200,1800,2700,4000],lead:'jiang'},
+ nurse:{n:'仁心醫院護理師',d:'醫院走廊，常遇到溫柔醫生',lv:['實習護理師','護理師','護理長','護理部主任'],pay:[1100,1700,2500,3600],lead:'lin'},
+ stall:{n:'廟口小吃攤',d:'夜市打拚，隔壁是青梅竹馬',lv:['推車小攤','店面老闆娘','二號店','連鎖品牌董事長'],pay:[900,1800,3000,4800],lead:'ming'},
+ news:{n:'社會新聞記者',d:'跑新聞撞見黑道與謎樣男子',lv:['菜鳥記者','跑線記者','當家主播','新聞部經理'],pay:[1000,1700,2600,3800],lead:'yong'}};
+const SAY={撒嬌:'「人家只是想見你嘛～」',嗆聲:'「你以為你是誰啊？」',真心:'「我是真的關心你。」'};
+const C={
+ me:{n:'',v:{h:'long',hc:'#1c120e',hl:'#5a3a2a',cl:'#c22f61',cl2:'#ef6f95',o:'blouse',f:1,x:'earring'}},
+ jiang:{n:'江振豪',t:'霸道總裁',loc:'江氏集團頂樓',v:{h:'slick',hc:'#0e0d0f',hl:'#4a4450',cl:'#1c1c26',cl2:'#3a3a4a',o:'suit'},
+  like:{撒嬌:-4,嗆聲:8,真心:4},gift:{watch:12,rose:4,liquor:3,bento:-2},gy:'……眼光不錯。我會戴著。',gn:'妳覺得，我江振豪缺這種東西？',
+  need:()=>S.aff.granny>=50,needT:'江老夫人好感 50',
+  meet:['又是妳？這個月第三次了。女人，妳是故意出現在我面前的？','我江振豪要的東西，從來沒有得不到的。包括……妳。','董事會那群老狐狸又在逼我。妳，陪我站一下，不准說話。','妳那是什麼眼神？同情我？我不需要任何人的同情！'],
+  re:{撒嬌:'收起妳那套，這種女人我看太多了。',嗆聲:'（愣住）……從來沒有人敢這樣跟我講話。有意思。',真心:'……妳是第一個，看穿我的人。'},
+  work:['這份報告重做。……還有，妳的咖啡泡得不錯。','加班？我載妳回去。不要誤會，只是順路。'],
+  ev:[()=>[['nar','滂沱大雨，妳在集團門口等不到公車。一台黑頭車停在面前。'],['jiang','上車。'],['me','不用了，總裁的車，我坐不起。'],['jiang','!我叫妳上車！妳要全公司明天都在講，我江振豪看著員工淋雨不管嗎？'],
+   {choose:[{t:'「要坐你自己坐！」轉身走進雨中',f:()=>{add('jiang',8);return[['nar','他愣在原地。下一秒，車門打開，他撐著傘追了出來。'],['jiang','……妳真的是，我見過最倔強的女人。']]}},
+            {t:'默默上車，小聲說謝謝',f:()=>{add('jiang',4);return[['jiang','（把西裝外套丟給妳）穿上。明天的會議，我需要妳。']]}}]}],
+   ()=>[['nar','江家大宅。水晶燈下，江老夫人慢慢放下茶杯。'],['granny','妳就是那個，讓振豪神魂顛倒的小女生？'],['granny','!這張支票二十萬。拿去，離開我孫子，永遠不要再出現！'],
+   {choose:[{t:'當場把支票撕成碎片',f:()=>{add('jiang',12);add('granny',10);return[['me','!老夫人，我是窮，但是我的愛，不是拿來賣的！'],['granny','……哼，有骨氣。'],['jiang','（從門後走出）阿嬤，這個女人，我要定了。']]}},
+            {t:'收下支票，轉身離開',f:()=>{add('jiang',-30);money(200000);return[['jiang','!原來……妳跟她們都一樣。'],['nar','妳拿到了錢，卻聽見自己的心碎掉的聲音。']]}}]}],
+   ()=>[['nar','江氏集團董事會。劉雅琪甩出一疊照片：「這個女人接近總裁，根本是為了錢！」'],['jiang','!夠了！'],['jiang','我江振豪今天在這裡宣布——'],['jiang','!她，是我這輩子唯一要娶的女人。誰反對，現在就離開江氏！'],['granny','（緩緩起身）我江家，認這個孫媳婦。']]]},
+ lin:{n:'林書恆',t:'溫柔醫生',loc:'仁心醫院走廊',v:{h:'soft',hc:'#2a1c14',hl:'#6a4a34',cl:'#dfe4ea',cl2:'#ffffff',o:'coat',x:'glasses'},
+  like:{撒嬌:3,嗆聲:-4,真心:8},gift:{bento:10,amulet:6,rose:2,watch:-3},gy:'這是妳做的？……我會好好吃完。',gn:'太貴重了，我不能收。',
+  need:()=>S.stam>=60,needT:'女主角體力保持 60 以上（他最在意妳的健康）',
+  meet:['妳臉色好差，是不是又沒吃飯？來，這顆蘋果給妳。','今天又走了一個病人……抱歉，讓妳看到我這個樣子。','我從小在育幼院長大，身上唯一的線索，是這塊玉珮。','每次聽到妳的腳步聲，值大夜班就不累了。'],
+  re:{撒嬌:'（臉紅）妳、妳不要這樣啦，護理站都在看。',嗆聲:'……妳今天心情不好嗎？那我先去巡房了。',真心:'謝謝妳……有妳在，真好。'},
+  work:['妳又沒吃午餐對不對？我分妳一半三明治。','三號床的阿伯一直說妳很貼心。我也……這樣覺得。'],
+  ev:[()=>[['nar','妳來醫院找他，卻在走廊上眼前一黑——'],['lin','醒了？妳發燒到三十九度半，還在硬撐！'],['lin','（握緊妳的手）……妳知不知道，我剛剛有多害怕。'],
+   {choose:[{t:'「對不起，讓你擔心了。」',f:()=>{add('lin',8);return[['lin','以後不准這樣了。……這是醫生的命令。']]}},{t:'「我沒事啦，醫生你太誇張了。」',f:()=>{add('lin',3);return[['lin','（嘆氣）妳喔，真的很不會照顧自己。']]}}]}],
+   ()=>[['nar','林書恆的玉珮掉在地上。妳撿起來——上面刻著一個「江」字。'],['me','這個字……跟江家大宅門口的家徽，一模一樣！'],['lin','!妳說什麼？！'],['lin','所以我……是江家不要的孩子？'],
+   {choose:[{t:'抱住他：「不管你是誰，你就是你。」',f:()=>{add('lin',12);return[['lin','（把頭埋在妳肩上，很久很久都沒有說話）']]}},{t:'「我陪你去江家問清楚！」',f:()=>{add('lin',7);add('granny',3);return[['lin','……好。有妳在，我就有勇氣。']]}}]}],
+   ()=>[['nar','手術室的燈熄了。林書恆摘下口罩，走向等了一整夜的妳。'],['lin','手術很成功。這是我第一次，開刀的時候一直想著一個人。'],['lin','我不要江家的財產，也不要什麼身世了。我只要妳，健健康康地在我身邊。'],['lin','!嫁給我，好嗎？']]]},
+ hu:{n:'鄭天虎',t:'黑道少主',loc:'堤防邊',v:{h:'buzz',hc:'#121010',hl:'#4a4140',cl:'#16161a',cl2:'#2e2e36',o:'chain',stub:1},
+  like:{撒嬌:-2,嗆聲:6,真心:7},gift:{liquor:12,amulet:5,bento:4,rose:-3},gy:'哈！這支夠讚！今晚陪恁爸喝一杯！',gn:'這啥？恁爸毋是那款人啦。',
+  need:()=>S.aff.taoyi>=50,needT:'阿母好感 50（要先讓阿母點頭）',
+  meet:['查某囡仔，這个所在毋是妳該來的。……算了，坐啦。','我阿爸講，做兄弟要有義氣。但是我……只想要一個家。','誰欺負妳？妳講！我馬上帶人去討公道！','我這條命是撿來的。但是為了妳，我可以重新做人。'],
+  re:{撒嬌:'妳……妳正經一點好嘸？',嗆聲:'哈！夠氣魄！我鄭天虎欣賞妳！',真心:'……講這个創啥，害我目睭進沙。'},
+  work:['記者小姐，妳又來堤防邊跑新聞？危險啦，我送妳回去。'],
+  ev:[()=>[['nar','深夜巷口，三個混混把妳圍住。「小姐，陪哥哥們喝一杯啦——」'],['hu','!恁爸的人，你嘛敢動？'],['nar','一陣混戰。混混落荒而逃，阿虎的手臂卻在流血。'],
+   {choose:[{t:'撕下衣角，幫他包紮',f:()=>{add('hu',8);return[['hu','……又不是什麼大傷。（耳朵紅了）']]}},{t:'大罵：「你不要命了嗎！」',f:()=>{add('hu',6);return[['hu','哈，妳在擔心我喔？']]}}]}],
+   ()=>[['nar','凌晨三點，有人在敲妳家的鐵門。阿虎全身是傷，靠在門邊。'],['hu','我跟我阿爸講了。我要退出，不做兄弟了。'],['hu','他說要退出，就要用一身的血來還。……我還了。'],['hu','!因為我想要乾乾淨淨地，站在妳面前！'],
+   {choose:[{t:'抱著他哭：「你這個大傻瓜！」',f:()=>{add('hu',12);return[['hu','莫哭啦……我鄭天虎，以後只為妳一個人拚命。']]}},{t:'冷靜地叫救護車',f:()=>{add('hu',7);return[['hu','（被抬上擔架還在笑）妳……真冷靜，我喜歡。']]}}]}],
+   ()=>[['nar','阿虎在妳家門口跪了三天三夜。阿母拿著掃把站在門口。'],['taoyi','你一個混黑道的，憑什麼娶我女兒！'],['hu','阿姨，我現在在工地做工，一天兩千。我沒什麼錢，但是我這條命，以後都是她的。'],['taoyi','……（掃把掉在地上）起來啦！跪成這樣，膝蓋不用顧喔！'],['hu','!阿姨——不，阿母！']]]},
+ ming:{n:'陳志明',t:'青梅竹馬',loc:'廟口夜市',v:{h:'messy',hc:'#20140c',hl:'#5a3c24',cl:'#2d6b8a',cl2:'#4a8fb0',o:'towel'},
+  like:{撒嬌:4,嗆聲:2,真心:9},gift:{amulet:8,bento:6,rose:3,watch:-5},gy:'（傻笑）嘿嘿，我會一直帶在身上。',gn:'這麼貴？我……我不敢收啦。',
+  need:()=>S.aff.yaqi>=40,needT:'劉雅琪好感 40（她和志明有一段過去）',
+  meet:['欸！要不要吃一碗？我多加一顆滷蛋，不用錢啦。','妳現在越來越厲害了……跟我這種賣麵的，好像越來越遠了。','小時候妳說長大要嫁給我，妳……還記得嗎？','我阿爸欠人家錢，攤子可能保不住了。但妳不用擔心我。'],
+  re:{撒嬌:'妳、妳不要這樣啦，我麵會煮爛去。',嗆聲:'好啦好啦，妳最兇，從小就這樣。',真心:'（傻笑）嘿嘿，妳還是跟以前一樣。'},
+  work:['（隔壁攤探頭）欸，今天生意不錯喔！晚點一起收攤！','我幫妳多備了一桶高湯，免客氣啦。'],
+  ev:[()=>[['nar','颱風夜，廟口的攤子被吹得東倒西歪。'],['ming','妳來幹嘛！風這麼大，快回去！'],['me','!陳志明，你給我閉嘴，過來幫忙抬啦！'],['nar','兩個人渾身濕透，終於把攤子搬進廟埕。他遞給妳一碗熱湯。'],
+   {choose:[{t:'「跟小時候一樣，有你在就不怕。」',f:()=>{add('ming',8);return[['ming','……（低頭喝湯，耳朵整個紅掉）']]}},{t:'「下次颱風天要早點收啦！」',f:()=>{add('ming',5);return[['ming','好啦好啦，都聽妳的。']]}}]}],
+   ()=>[['nar','劉雅琪突然出現在麵攤前，一身名牌。'],['yaqi','志明，好久不見。你還記得，我們當年的約定嗎？'],['ming','雅琪……妳當年為了錢離開，現在回來做什麼？'],['yaqi','!我回來，是要拿回屬於我的東西！'],
+   {choose:[{t:'站到志明身前：「他現在有我了。」',f:()=>{add('ming',10);add('yaqi',-5);return[['ming','（握住妳的手）……嗯。']]}},{t:'「你們先好好談吧。」轉身離開',f:()=>{add('ming',4);add('yaqi',4);return[['ming','欸，妳不要走……']]}}]}],
+   ()=>[['yaqi','（低著頭）當年是我阿爸逼我嫁給有錢人。但我看得出來，志明心裡只有妳。'],['yaqi','他阿爸欠的債，我替他還清了。你們……要幸福。'],['nar','當晚，廟口突然放起滿天煙火。'],['ming','我沒有名錶，也沒有豪宅。我只有一碗麵，可以煮一輩子給妳吃。'],['ming','!妳……願意當我的老闆娘嗎？']]]},
+ yong:{n:'白永恩',t:'失憶神秘男',loc:'海邊小屋',v:{h:'wavy',hc:'#4a3020',hl:'#8a6446',cl:'#e3ddd0',cl2:'#fbf8f1',o:'shirt',x:'band'},
+  like:{撒嬌:7,嗆聲:-3,真心:6},gift:{rose:9,amulet:4,bento:4,liquor:-4},gy:'……好香。我好像，記得這個味道。',gn:'對不起，我……不太能喝酒。',
+  need:()=>S.aff.meiling>=40,needT:'美玲好感 40（需要她的記者人脈）',
+  meet:['我又夢到那場大火……還有一個跟我長得一模一樣的人。','我不知道自己是誰。但我知道，我想記住妳。','今天有幾個穿黑西裝的人在附近徘徊……他們在找我嗎？','如果有一天我想起一切，卻發現自己是壞人，妳還會在嗎？'],
+  re:{撒嬌:'（微笑）妳這樣……我好像想起了什麼。是心跳的感覺。',嗆聲:'……對不起，是我拖累妳了。',真心:'謝謝妳，讓我覺得自己不是一個空殼。'},
+  work:['（採訪現場，他躲在人群裡）……我好像在哪裡看過這台攝影機。','妳在寫什麼新聞？……可以，也寫寫我嗎？'],
+  ev:[()=>[['nar','海邊小屋裡，永恩畫了一整面牆——全部都是同一棟燒毀的洋房。'],['yong','我只記得火……還有一個聲音，一直叫我「哥」。'],['yong','三個月前，是妳在海邊把我撿回來的。如果沒有妳……'],
+   {choose:[{t:'「我會陪你把記憶找回來。」',f:()=>{add('yong',8);return[['yong','……嗯。這是我醒來以後，第一次覺得不害怕。']]}},{t:'「也許忘記，是老天的安排。」',f:()=>{add('yong',5);return[['yong','也許吧。至少，老天讓我遇見妳。']]}}]}],
+   ()=>[['nar','一個跟永恩長得一模一樣的男人，出現在小屋門口。'],['nar','「哥，你命真大。那場火，竟然沒燒死你。」'],['yong','!你……你到底是誰？！'],['nar','「我是白永信，白氏財團唯一的繼承人。——只要你永遠不回來的話。」'],
+   {choose:[{t:'擋在永恩面前：「你敢動他試試看！」',f:()=>{add('yong',10);return[['yong','（看著妳的背影）……這一次，換我保護妳。']]}},{t:'拉著永恩從後門逃走',f:()=>{add('yong',7);return[['yong','（喘著氣）妳的手……好溫暖。']]}}]}],
+   ()=>[['nar','美玲透過記者人脈，查出了二十年前白家大火的真相。'],['meiling','姊妹，證據都在這裡！放火的人，就是白永信！'],['yong','（看著證據，眼淚掉下來）我想起來了……全部都想起來了。'],['yong','但是我發現，比起找回過去，我更想要的，是跟妳的未來。'],['yong','!這一次，換我記住妳一輩子。']]]},
+ taoyi:{n:'阿母',t:'阿桃姨・女主角的媽媽',loc:'老家',v:{h:'perm',hc:'#2a2220',hl:'#6a5a52',cl:'#6b3f86',cl2:'#8c5ca8',o:'apron',f:1,old:1},gift:{amulet:10,bento:5,rose:3,watch:2},gy:'哎呦，亂花錢！……（偷偷笑）',gn:'這啥？阿母用不到啦。',
+  lines:[[0,'囡仔，妳又瘦了！阿母燉了四物雞湯，給我喝完才能出門！'],[0,'做人要有骨氣，窮沒關係，絕對不能給人看衰！'],[20,'妳阿爸走得早，阿母這輩子，就只剩下妳了。'],[40,'那個男的喔？我跟妳講，看男人要看他對他阿母好不好！']],
+  fx:L=>{stat('stam',10);L.push(['nar','喝完阿母的雞湯，全身暖起來了。'])}},
+ meiling:{n:'美玲',t:'好姊妹・八卦記者',loc:'巷口咖啡廳',v:{h:'bob',hc:'#3a1c10',hl:'#8a4a2a',cl:'#d97e16',cl2:'#f5ad4a',o:'blazer',f:1,x:'earring'},gift:{rose:8,watch:10,liquor:4,bento:3},gy:'姊妹～妳最懂我了！',gn:'嗯……心意我收到了啦。',
+  lines:[[0,'姊妹！我跟妳講一個大八卦，妳先坐好，不要嚇到！'],[0,'男人喔，就像公車，這班走了下一班就來了啦！'],[20,'誰敢欺負妳，我第一個去撕爛她的嘴！'],[35,'我最近在追一條大新聞，跟豪門的陳年舊案有關……先不能說！']],
+  fx:L=>{stat('stress',-15);L.push(['nar','跟美玲大笑了一場，壓力少了一大半。'])}},
+ yaqi:{n:'劉雅琪',t:'心機女',loc:'精品百貨',v:{h:'curly',hc:'#5a1e0c',hl:'#b0582e',cl:'#151515',cl2:'#38323e',o:'dress',f:1,x:'pearls'},gift:{watch:12,rose:6,liquor:2,bento:-4},gy:'……哼，算妳識貨。',gn:'!這種廉價東西，妳拿去餵狗吧！',
+  lines:[[0,'喲，這不是窮酸女嗎？看看就好喔，不要摸，弄髒了妳賠不起。'],[0,'!妳以為妳贏了？我劉雅琪，從來沒有輸過！'],[25,'……妳為什麼要對我這麼好？我都那樣對妳了。'],[40,'其實……我小時候，也住在廟口附近。']]},
+ granny:{n:'江老夫人',t:'豪門大家長',loc:'江家大宅',v:{h:'bun',hc:'#a8a29c',hl:'#efebe6',cl:'#3d2450',cl2:'#5a3a72',o:'qipao',f:1,old:1,x:'earring'},gift:{amulet:10,liquor:6,watch:5,rose:-2},gy:'嗯。年輕人，有心。',gn:'江家什麼沒有？拿回去。',
+  lines:[[0,'妳來做什麼？江家的門，不是誰都能進的。'],[15,'年輕人，茶要慢慢喝，人生也是。'],[30,'振豪他阿爸當年，也是為了一個女人，跟我翻臉。'],[45,'妳這孩子，嘴是硬了點，心倒是不壞。']]}
+};
+const LEADS=['jiang','lin','hu','ming','yong'],NPCS=['taoyi','meiling','yaqi','granny'];
+const ENDS={jiang:['總裁的唯一','一年後，江氏集團辦了全台灣最盛大的婚禮。據說新娘在婚禮上，又當眾把新郎嗆了一頓，而總裁笑得像個孩子。'],
+ lin:['白袍下的心跳','他放棄了江家的一切，在鄉下開了一間小診所。每天看診前，他都會先幫妳量一次血壓。'],
+ hu:['浪子回頭金不換','鄭天虎成了工地最拚的工頭。每年母親節，他提著兩盒蛋糕，一盒給阿母，一盒給妳。'],
+ ming:['一碗麵的承諾','廟口那間麵攤，招牌換成了你們兩個的名字。滷蛋，永遠多加一顆。'],
+ yong:['記得妳的海','白永恩拿回了白氏財團，卻把董事長辦公室搬到海邊小屋。牆上的畫，從火海換成了妳的笑臉。'],
+ career:['我的人生我作主','三十天後，妳站上了事業的頂峰。男人？等姊忙完這一季再說。阿母說，這才是她的驕傲。'],
+ alone:['八點檔未完待續……','三十天過去了，妳的感情線還沒走完。下一季，敬請期待——鏘鏘鏘！']};
+
+/* ---------- 人物畫像（寫實風格向量立繪，可換成自己的照片） ---------- */
+const HAIR={
+ slick:{f:'M60 98Q56 44 100 38Q146 40 142 98Q140 70 128 62Q106 50 80 60Q64 70 60 98Z',s:'M76 56Q100 42 130 58M80 62Q104 50 134 66'},
+ soft:{f:'M60 100Q54 42 102 38Q150 42 140 100Q138 74 124 64Q96 72 78 62Q64 76 60 100Z',s:'M82 48Q110 44 132 64M70 64Q88 52 112 52M96 42Q120 46 136 74'},
+ buzz:{f:'M64 92Q62 48 100 46Q138 48 136 92Q132 66 100 62Q68 66 64 92Z',s:'M76 56Q100 50 124 56'},
+ messy:{f:'M60 100L58 64Q66 40 98 40Q136 38 142 70L142 100Q136 78 126 70L120 82L112 66L102 80L92 64L82 80L74 68Q64 80 60 100Z',s:'M70 54Q96 42 128 50M84 46L80 70M110 44L114 68'},
+ wavy:{b:'M56 154Q42 58 100 40Q158 58 144 154Z',f:'M60 104Q54 46 100 40Q146 46 140 104Q134 76 116 68Q104 82 88 70Q70 80 60 104Z',s:'M70 66Q86 50 110 50M100 46Q128 50 138 84M62 110Q56 130 64 150'},
+ long:{b:'M50 222Q36 62 100 42Q164 62 150 222Z',f:'M64 104Q60 48 100 44Q140 48 136 104Q130 74 108 64Q96 82 64 104Z',s:'M90 52Q116 52 132 80M56 120Q52 150 56 170'},
+ curly:{b:'M50 214Q34 62 100 42Q166 62 150 214Z',c:[[52,140,17],[46,172,17],[54,204,15],[148,140,17],[154,172,17],[146,204,15]],f:'M136 104Q140 48 100 44Q60 48 64 104Q70 74 92 64Q104 82 136 104Z',s:'M50 160Q60 170 48 182M150 160Q140 170 152 182'},
+ bob:{b:'M56 152Q42 58 100 44Q158 58 144 152Q134 158 126 150L126 118Q100 108 74 118L74 150Q66 158 56 152Z',f:'M64 98Q62 50 100 46Q138 50 136 98L130 82Q100 76 70 82Z',s:'M62 110Q60 132 66 148M138 110Q140 132 134 148'},
+ perm:{c:[[66,82,16],[78,62,17],[100,54,18],[122,62,17],[134,82,16],[62,104,12],[138,104,12],[88,52,13],[112,52,13]],s:'M70 70q6-8 12 0M94 48q6-8 12 0M118 70q6-8 12 0'},
+ bun:{bun:1,f:'M62 96Q62 54 100 52Q138 54 138 96Q130 70 100 68Q70 70 62 96Z',s:'M70 80Q86 62 100 60Q116 62 130 80M88 36q12-8 24 0'}};
+const OUT={
+ suit:i=>'<path d="M80 168L100 214L120 168Z" fill="#f4f4f4"/><path d="M96 176h8l5 40-9 12-9-12z" fill="#8e1230"/><path d="M80 168L100 214L86 240H62Z M120 168L100 214L114 240H138Z" fill="#00000045"/><path d="M128 196h14l-2 6h-12z" fill="#e8e8e8"/>',
+ coat:i=>'<path d="M82 168L100 206L118 168Z" fill="#9fc3e6"/><path d="M82 168L100 206L90 240M118 168L100 206L110 240" stroke="#c3c9d2" stroke-width="3" fill="none"/><path d="M80 172Q68 212 94 222M120 172Q132 212 106 222" stroke="#2f2f2f" stroke-width="3" fill="none"/><circle cx="100" cy="226" r="6" fill="#9a9a9a" stroke="#555"/>',
+ chain:i=>`<path d="M84 166L100 200L116 166Z" fill="url(#${i}s)"/><path d="M86 170Q100 202 114 170" stroke="#e2b23a" stroke-width="3.5" fill="none"/><path d="M84 166L74 190L96 186Z M116 166L126 190L104 186Z" fill="#000" opacity=".35"/><g fill="#b3202e" opacity=".85"><circle cx="52" cy="214" r="7"/><circle cx="148" cy="206" r="6"/><circle cx="140" cy="232" r="8"/><circle cx="62" cy="236" r="5"/><circle cx="120" cy="222" r="4"/></g>`,
+ towel:i=>'<path d="M84 168Q100 192 116 168" fill="#f2f2f2"/><path d="M68 170Q100 188 132 170L138 182Q100 202 62 182Z" fill="#fbfbfb"/><path d="M62 182L58 240H76L80 188Z" fill="#f1f1f1"/><path d="M64 196h14M62 212h14" stroke="#d9d9d9" stroke-width="2"/>',
+ shirt:i=>`<path d="M86 166L100 196L114 166Z" fill="url(#${i}s)"/><path d="M86 166L76 190L98 186Z M114 166L124 190L102 186Z" fill="#fff"/><path d="M100 196V240" stroke="#d6d0c4" stroke-width="2"/>`,
+ blouse:i=>'<path d="M82 168Q100 184 118 168L122 178Q100 196 78 178Z" fill="#fff" opacity=".92"/><circle cx="100" cy="200" r="2.5" fill="#fff"/><circle cx="100" cy="216" r="2.5" fill="#fff"/>',
+ apron:i=>'<g fill="#fff" opacity=".3"><circle cx="50" cy="210" r="3"/><circle cx="64" cy="228" r="3"/><circle cx="140" cy="214" r="3"/><circle cx="154" cy="230" r="3"/><circle cx="130" cy="232" r="3"/></g><path d="M74 194h52v46H74z" fill="#f3efe6"/><path d="M74 194L64 176M126 194L136 176" stroke="#f3efe6" stroke-width="4"/>',
+ blazer:i=>'<path d="M82 168Q100 186 118 168L118 240H82Z" fill="#fff"/><path d="M82 168L96 214L84 240H62Z M118 168L104 214L116 240H138Z" fill="#00000030"/>',
+ dress:i=>`<path d="M72 170Q100 196 128 170Q100 182 72 170Z" fill="url(#${i}s)"/>`,
+ qipao:i=>'<path d="M84 158h32v16q-16 7-32 0Z" fill="#4d2e66" stroke="#d4af37" stroke-width="2"/><path d="M100 174Q116 186 130 182" stroke="#d4af37" stroke-width="2" fill="none"/><ellipse cx="100" cy="202" rx="7" ry="9" fill="#3aa36b"/><path d="M100 176V193" stroke="#d4af37" stroke-width="1.5"/>'};
+const XT={glasses:'<g fill="#ffffff14" stroke="#3a3a3a" stroke-width="1.8"><rect x="70" y="97" width="24" height="17" rx="5"/><rect x="106" y="97" width="24" height="17" rx="5"/><path d="M94 104h12M70 103l-6-2M130 103l6-2" fill="none"/></g>',
+ band:'<rect x="106" y="70" width="24" height="9" rx="3" fill="#fbf6ee" stroke="#e2d6c4" transform="rotate(-14 118 74)"/>',
+ earring:'<circle cx="64" cy="118" r="3.2" fill="#fff" stroke="#d9c9a8"/><circle cx="136" cy="118" r="3.2" fill="#fff" stroke="#d9c9a8"/>',
+ pearls:'<g fill="#fbf7ee" stroke="#d9cfb8" stroke-width=".8">'+[76,84,92,100,108,116,124].map((x,i)=>`<circle cx="${x}" cy="${174+[0,4,7,8,7,4,0][i]}" r="3.6"/>`).join('')+'</g>'};
+let PID=0,PH={};try{PH=JSON.parse(localStorage.getItem('akcss-ph'))||{}}catch(e){}
+function por(k){if(PH[k])return `<img class="ph" src="${PH[k]}" alt="${esc(nm(k))}">`;
+ const v=C[k].v,i='p'+(++PID),f=v.f,H=HAIR[v.h];
+ const face=f?'M66 98Q66 56 100 54Q134 56 134 98Q134 126 121 143Q110 156 100 156Q90 156 79 143Q66 126 66 98Z':'M63 96Q63 52 100 50Q137 52 137 96Q137 128 124 146Q112 160 100 160Q88 160 76 146Q63 128 63 96Z';
+ const eye=x=>`<path d="M${x-11} 106Q${x} 98 ${x+11} 106Q${x} 112 ${x-11} 106Z" fill="#fbf8f5"/><circle cx="${x}" cy="105.5" r="5" fill="url(#${i}e)"/><circle cx="${x}" cy="105.5" r="2.1" fill="#0a0503"/><circle cx="${x+1.8}" cy="103.6" r="1.4" fill="#fff"/><path d="M${x-12} 106Q${x} 96 ${x+12} 105" fill="none" stroke="#24130b" stroke-width="${f?2.8:2}" stroke-linecap="round"/>${f?`<path d="M${x+11} 104l2.5-2M${x+8} 101.5l1.5-2.5" stroke="#24130b" stroke-width="1.1"/>`:''}`;
+ const brow=f?'<path d="M73 94Q83 87 94 91" stroke="'+v.hc+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>':`<path d="M71 94Q82 86 94 90L93 94Q82 91 72 97Z" fill="${v.hc}"/>`;
+ return `<svg viewBox="0 0 200 240" role="img" aria-label="${esc(nm(k))}"><defs>
+ <radialGradient id="${i}s" cx="44%" cy="38%" r="72%"><stop offset="0" stop-color="#fbe4d2"/><stop offset=".6" stop-color="#efc2a3"/><stop offset="1" stop-color="#c98f6d"/></radialGradient>
+ <linearGradient id="${i}h" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${v.hl}"/><stop offset=".5" stop-color="${v.hc}"/><stop offset="1" stop-color="${v.hc}"/></linearGradient>
+ <linearGradient id="${i}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${v.cl2}"/><stop offset="1" stop-color="${v.cl}"/></linearGradient>
+ <radialGradient id="${i}e" cx="45%" cy="40%"><stop offset="0" stop-color="#8a5a34"/><stop offset="1" stop-color="#1e0f08"/></radialGradient>
+ <linearGradient id="${i}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f?'#d8405f':'#c88a78'}"/><stop offset="1" stop-color="${f?'#9a1534':'#a6685a'}"/></linearGradient></defs>
+ ${H.b?`<path d="${H.b}" fill="url(#${i}h)"/>`:''}${H.bun?`<circle cx="100" cy="40" r="17" fill="url(#${i}h)"/>`:''}${H.c&&H.b?H.c.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="url(#${i}h)"/>`).join(''):''}
+ <path d="M86 132h28v38q-14 10-28 0Z" fill="url(#${i}s)"/><path d="M86 142q14 14 28 0v-10h-28z" fill="#9a5e42" opacity=".35"/>
+ <path d="M20 240Q26 176 100 166Q174 176 180 240Z" fill="url(#${i}c)"/><path d="M100 166Q174 176 180 240H130Q136 196 100 166Z" fill="#00000022"/>${OUT[v.o](i)}
+ <ellipse cx="${f?67:64}" cy="106" rx="7" ry="11" fill="#e4ad8c"/><ellipse cx="${f?133:136}" cy="106" rx="7" ry="11" fill="#e4ad8c"/>
+ <path d="${face}" fill="url(#${i}s)"/>
+ ${v.stub?'<path d="M74 132Q100 172 126 132Q120 156 100 160Q80 156 74 132Z" fill="#2a1e18" opacity=".2"/>':''}
+ ${brow}<g transform="translate(200 0) scale(-1 1)">${brow}</g>${eye(84)}${eye(116)}
+ <path d="M100 102Q97 116 93 123" stroke="#b07456" stroke-width="1.6" fill="none" opacity=".55"/><path d="M93 124Q100 129 107 124" stroke="#9e6347" stroke-width="1.8" fill="none" opacity=".7" stroke-linecap="round"/>
+ ${f?'<ellipse cx="78" cy="122" rx="9" ry="5" fill="#ff7f86" opacity=".22"/><ellipse cx="122" cy="122" rx="9" ry="5" fill="#ff7f86" opacity=".22"/>':''}
+ ${f?`<path d="M89 136Q95 131 100 133Q105 131 111 136Q100 138.5 89 136Z" fill="url(#${i}l)"/><path d="M89 136Q100 145 111 136Q100 139 89 136Z" fill="url(#${i}l)"/><path d="M96 140q4 1.5 8 0" stroke="#fff" stroke-width="1" opacity=".5"/>`:`<path d="M90 137Q100 133 110 137Q100 142 90 137Z" fill="url(#${i}l)" opacity=".85"/>`}
+ ${v.old?'<path d="M75 114q5 3 10 1M115 115q5 2 10-1M86 128q-6 8-2 14M114 128q6 8 2 14M80 88q20-4 40 0" stroke="#a0644a" stroke-width="1.2" fill="none" opacity=".45"/>':''}
+ ${H.c&&!H.b?H.c.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="url(#${i}h)"/>`).join(''):''}${H.f?`<path d="${H.f}" fill="url(#${i}h)"/>`:''}
+ <path d="${H.s}" stroke="${v.hl}" stroke-width="1.6" fill="none" opacity=".45" stroke-linecap="round"/>${v.x?XT[v.x]:''}</svg>`}
+function setPic(k){curPic=k;$('#pic').innerHTML=`<div class="por">${por(k)}</div>`}
+/* ---------- 狀態 ---------- */
+let S=null,Q=[],after=null,busy=false,choosing=false,curPic='',job='sec';
+const nm=k=>k==='me'?(S?S.name:'我'):k==='nar'?'':C[k].n;
+function fresh(name,j){S={name,job:j,day:1,slot:0,money:3000,stam:80,max:100,stress:20,sick:false,exp:0,lv:0,inv:{},aff:{},st:{},place:'老家'};
+ [...LEADS,...NPCS].forEach(k=>{S.aff[k]=0;S.st[k]=0});S.aff.taoyi=30;S.aff.meiling=15}
+function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),2600)}
+function add(k,n){const o=S.aff[k];S.aff[k]=Math.max(0,Math.min(100,o+n));const d=S.aff[k]-o;if(d)toast(`${C[k].n} 好感 ${d>0?'+':''}${d}`)}
+function stat(key,n){const o=S[key],cap=key==='stam'?S.max:100;S[key]=Math.max(key==='stam'?-20:0,Math.min(cap,o+n));const d=S[key]-o;if(d)toast(`${key==='stam'?'體力':'壓力'} ${d>0?'+':''}${d}`)}
+function money(n){S.money+=n;toast(`存款 ${n>0?'+':''}${n.toLocaleString()}`)}
+
+function render(){if(!S)return;const J=JOBS[S.job];
+ $('#sDay').innerHTML=`第 <b>${S.day}</b> / 30 天・<b>${SLOT[Math.min(S.slot,2)]}</b>`;
+ $('#sMoney').innerHTML=`存款 <b>${S.money.toLocaleString()}</b> 元`;
+ $('#sStam').innerHTML=`體力 <b>${Math.max(0,S.stam)}</b>/${S.max}<span class="bar g"><i style="width:${Math.max(0,S.stam)/S.max*100}%"></i></span>${S.sick?' <b style="color:#ffb3c4">生病中</b>':''}`;
+ $('#sStress').innerHTML=`壓力 <b>${S.stress}</b><span class="bar"><i style="width:${S.stress}%"></i></span>`;
+ $('#sJob').innerHTML=`<b>${J.lv[S.lv]}</b>・經驗 ${S.exp}${S.lv<3?'/'+EXP[S.lv+1]:''}`;
+ const row=k=>{const c=C[k],st=S.st[k];return `<div class="rel"><button class="av" data-ph="${k}" aria-label="換 ${c.n} 的照片" title="點一下換成自己的照片">${por(k)}</button><div><b>${c.n}</b> <span>${c.t}</span></div><div><div class="hb"><i style="width:${S.aff[k]}%"></i></div><span>好感 ${S.aff[k]}${LEADS.includes(k)?`・劇情 ${'●'.repeat(st)}${'○'.repeat(3-st)}`:''}・${c.loc}</span></div></div>`};
+ $('#leads').innerHTML=LEADS.map(row).join('')+'<p class="note">好感到 25、55、85 會觸發劇情；最後一幕還有隱藏條件。</p>';
+ $('#npcs').innerHTML=NPCS.map(row).join('')+'<p class="note">阿母：聊天回體力。美玲：聊天降壓力。雅琪好感低時會陷害妳。</p>';
+ $('#meRow').innerHTML=`<div class="rel"><button class="av" data-ph="me" aria-label="換女主角的照片" title="點一下換成自己的照片">${por('me')}</button><div><b>${esc(S.name)}</b> <span>女主角</span></div><span>${JOBS[S.job].n}・${JOBS[S.job].lv[S.lv]}</span></div>`;
+ const inv=Object.keys(S.inv).filter(i=>S.inv[i]>0);$('#inv').textContent=(inv.length?'包包：':'')+inv.length?inv.map(i=>`${ITEMS[i][0]} ×${S.inv[i]}`).join('、'):'空空的。去逛街買點禮物吧。';
+ $('#place').textContent=S.place}
+
+/* ---------- 對話引擎 ---------- */
+function show(who,text){let big=false;if(text[0]==='!'){big=true;text=text.slice(1)}
+ if(who!=='nar'&&who!==curPic)setPic(who);
+ $('#who').textContent=nm(who);$('#txt').textContent=text;
+ const d=$('#dlg');d.className='dlg'+(who==='nar'?' nar':'')+(big?' big':'');
+ if(big){const s=$('#scene');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}}
+function play(lines,then){Q=lines.filter(Boolean);after=then||null;busy=true;step()}
+function step(){choosing=false;
+ if(!Q.length){busy=false;const f=after;after=null;render();return f?f():idle()}
+ const l=Q.shift();render();
+ if(l.choose){choosing=true;$('#more').textContent='';
+  $('#acts').innerHTML=l.choose.map((o,i)=>`<button class="wide" data-c="${i}">${esc(o.t)}</button>`).join('');
+  $('#acts').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{Q=(l.choose[+b.dataset.c].f()||[]).filter(Boolean).concat(Q);step()});
+  if(!$('#txt').textContent)$('#txt').textContent='……';return}
+ show(l[0],l[1]);$('#more').textContent='點一下繼續 ▸';
+ $('#acts').innerHTML='<button class="pri wide" id="nx">繼續 ▸</button>';$('#nx').onclick=step}
+$('#dlg').onclick=()=>{if(busy&&!choosing)step()};
+document.addEventListener('keydown',e=>{if(busy&&!choosing&&(e.key==='Enter'||e.key===' ')&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();step()}});
+
+/* ---------- 主選單 ---------- */
+function idle(){if(!S||S.over)return;render();setPic('me');
+ $('#who').textContent=S.name;$('#dlg').className='dlg';$('#more').textContent='';
+ $('#txt').textContent=`第 ${S.day} 天・${SLOT[S.slot]}。${S.stam<30?'好累……身體快撐不住了。':S.stress>70?'快要爆炸了，好想大叫！':'今天要做什麼呢？'}`;
+ const J=JOBS[S.job];
+ const M=[['上班',`${J.n}・體力 -22`,work],['進修','花 800・經驗 +35',study],['約會','去找男主角',pickLead],['拜訪','找身邊的人聊天',pickNpc],
+  ['休息','體力 +35・壓力 -10',rest],['吃頓好的','花 250・體力 +18',eat],['運動','體力上限 +5・壓力 -15',gym],['看醫生','花 800・體力回滿',doctor],
+  ['逛街','買禮物，不花時間',shop],['存檔','存在這個瀏覽器',save]];
+ menu(M)}
+function menu(M,title){$('#acts').innerHTML=(title?`<h3>${title}</h3>`:'')+M.map((m,i)=>`<button data-m="${i}"${m[3]?' disabled':''}>${esc(m[0])}<small>${esc(m[1])}</small></button>`).join('');
+ $('#acts').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>M[+b.dataset.m][2]())}
+const back=['返回','',idle];
+function pickLead(){menu([...LEADS.map(k=>[C[k].n,`${C[k].loc}・好感 ${S.aff[k]}`,()=>date(k)]),back],'要去找誰？')}
+function pickNpc(){menu([...NPCS.map(k=>[C[k].n,`${C[k].loc}・好感 ${S.aff[k]}`,()=>visit(k)]),back],'要去找誰聊天？')}
+function shop(){S.place='精品百貨';render();menu([...Object.keys(ITEMS).map(i=>[ITEMS[i][0],`${ITEMS[i][1]} 元・已有 ${S.inv[i]||0}`,()=>{if(S.money<ITEMS[i][1])return toast('錢不夠……');money(-ITEMS[i][1]);S.inv[i]=(S.inv[i]||0)+1;render();shop()},S.money<ITEMS[i][1]]),back],'要買什麼禮物？')}
+
+/* ---------- 行動 ---------- */
+function endAct(){if(S.over)return;if(S.stam<=0)return faint();S.slot++;if(S.slot>=3)return night();idle()}
+function work(){const J=JOBS[S.job],g=S.sick?11:22,pay=J.pay[S.lv];S.place=J.n;
+ stat('stam',-22);stat('stress',10);money(pay);S.exp+=g;
+ const L=[['nar',`妳在${J.n}忙了一整個${SLOT[S.slot]}，薪水 ${pay} 元入帳，經驗 +${g}。`]];
+ if(S.sick)L.push(['me','咳咳……今天頭昏腦脹，效率好差。']);
+ if(S.lv<3&&S.exp>=EXP[S.lv+1]){S.lv++;stat('stress',-15);L.push(['nar',`!恭喜升職！妳現在是「${J.lv[S.lv]}」！`],['me','阿母，妳看到了嗎？妳的女兒，沒有給人看衰！'])}
+ else if(Math.random()<.35){const k=S.job==='news'&&Math.random()<.5?'hu':J.lead;L.push([k,R(C[k].work)]);add(k,3)}
+ play(L,endAct)}
+function study(){if(S.money<800){toast('錢不夠，進修要 800 元');return}money(-800);stat('stam',-12);stat('stress',5);S.exp+=35;S.place='進修教室';
+ play([['nar','妳報名了夜間進修班，筆記寫了滿滿三頁。經驗 +35。'],['me','書讀得越多，就越沒有人可以看不起我！']],()=>{if(S.lv<3&&S.exp>=EXP[S.lv+1]){S.lv++;play([['nar',`!升職了！妳現在是「${JOBS[S.job].lv[S.lv]}」！`]],endAct)}else endAct()})}
+function rest(){S.place='老家';stat('stam',35);stat('stress',-10);const L=[['nar','妳窩在被子裡睡了個好覺。']];
+ if(S.sick&&S.stam>=70){S.sick=false;L.push(['nar','感冒好了！'])}play(L,endAct)}
+function eat(){if(S.money<250)return toast('錢不夠……');money(-250);stat('stam',18);stat('stress',-5);S.place='夜市';
+ play([['nar',R(['一碗肉燥飯配貢丸湯，人生又有希望了。','蚵仔煎加一杯珍奶，什麼煩惱都先放一邊。','阿母說：吃飽才有力氣跟人家拚！'])]],endAct)}
+function gym(){stat('stam',-10);stat('stress',-15);S.max=Math.min(140,S.max+5);S.place='河濱公園';toast('體力上限 +5');
+ play([['nar','妳在河濱公園跑了五公里，汗水跟眼淚一起流下來。'],['me','!我不會輸的！我絕對不會輸的！']],endAct)}
+function doctor(){if(S.money<800)return toast('錢不夠，看醫生要 800 元');money(-800);S.stam=S.max;S.sick=false;S.place='仁心醫院';
+ play([['lin','又是妳？……打完點滴好好休息。下次不舒服要早點來，知道嗎？'],['nar','體力回滿了。']],()=>{add('lin',3);endAct()})}
+
+function giftStep(k){const own=Object.keys(ITEMS).filter(i=>S.inv[i]>0);if(!own.length)return null;
+ return{choose:[...own.map(i=>({t:`送「${ITEMS[i][0]}」`,f:()=>{S.inv[i]--;const v=C[k].gift[i]??2;add(k,v);return[[k,v>=6?C[k].gy:v<0?C[k].gn:'謝謝妳。']]}})),{t:'不送了',f:()=>[]}]}}
+function meet(k){const c=C[k];return[[k,R(c.meet)],{choose:Object.keys(SAY).map(s=>({t:`【${s}】${SAY[s]}`,f:()=>{add(k,c.like[s]+ri(0,2));if(s==='嗆聲')stat('stress',-5);return[[k,c.re[s]],giftStep(k)]}}))}]}
+function date(k){const c=C[k],st=S.st[k];S.place=c.loc;stat('stam',-8);
+ if(st<3&&S.aff[k]>=TH[st]){
+  if(st===2&&!c.need())return play([['nar',`（你們之間好像還差一步……條件：${c.needT}）`],...meet(k)],endAct);
+  S.st[k]++;return play(c.ev[st](),S.st[k]===3?()=>ending(k):endAct)}
+ play(meet(k),endAct)}
+function visit(k){const c=C[k];S.place=c.loc;stat('stam',-5);const L=[[k,R(c.lines.filter(x=>S.aff[k]>=x[0]))[1]]];add(k,ri(3,6));
+ if(c.fx)c.fx(L);L.push(giftStep(k));play(L,endAct)}
+
+/* ---------- 每日事件 ---------- */
+function faint(){money(-1000);S.stam=50;S.slot=3;const best=LEADS.slice().sort((a,b)=>S.aff[b]-S.aff[a])[0],k=S.aff[best]>10?best:'taoyi';S.place='仁心醫院病房';
+ play([['nar','!眼前一黑，妳整個人倒在地上……'],['nar','醒來時，妳躺在醫院病床上。住院費 1000 元。'],[k,k==='taoyi'?'囡仔！妳要嚇死阿母喔！以後不准這樣拚！':'妳終於醒了……醫生說妳過勞。以後不准這樣，聽到沒有！']],()=>{add(k,5);night()})}
+function night(){const L=[['nar',`第 ${S.day} 天結束了。妳拖著身體回到家。`]];stat('stam',20+(S.aff.taoyi>=50?10:0));
+ if(S.stam<20&&!S.sick){S.sick=true;L.push(['nar','半夜開始發燒……妳生病了。上班效率會減半，去看醫生或好好休息吧。'])}
+ if(S.stress>=90){S.stress=50;stat('stam',-10);L.push(['nar','妳衝上頂樓，對著整座城市大喊——'],['me','!老天爺！為什麼！為什麼全世界都要這樣對我！'],['nar','喊完之後，好像舒服了一點。'])}
+ if(S.day>=30)return play(L,finale);S.day++;S.slot=0;play(L,morning)}
+function morning(){const P=[];
+ if(S.aff.yaqi<40)P.push(()=>{stat('stress',12);money(-300);return[['yaqi','!哎呀～手滑了。（整杯咖啡潑在妳身上）'],['nar','送洗費 300 元。妳氣到發抖。'],['me','劉雅琪，妳給我記住！']]});
+ P.push(()=>{money(500);return[['nar','妳在路邊撿到一個錢包，還給失主。阿伯硬塞了一包 500 元的紅包給妳。']]});
+ P.push(()=>{money(-1000);stat('stress',10);return[['nar','!「開門啦！妳阿爸欠的錢，父債子還啦！」'],['nar','討債的人拿走了 1000 元。']]});
+ P.push(()=>{stat('stress',-10);return[['nar','妳在廟口抽到一支上上籤：「有情人終成眷屬」。心情好多了。']]});
+ if(S.aff.taoyi>=30)P.push(()=>{stat('stam',15);return[['taoyi','起床啦！阿母煮了麻油雞，吃完再去上班！']]});
+ if(S.day>1&&Math.random()<.4)play(R(P)(),idle);else idle()}
+
+/* ---------- 結局、存檔 ---------- */
+function showEnd(key){S.over=true;const e=ENDS[key];$('#endT').textContent=e[0];$('#endP').textContent=`${S.name}——${e[1]}`;
+ $('#endS').textContent=`第 ${S.day} 天・${JOBS[S.job].lv[S.lv]}・存款 ${S.money.toLocaleString()} 元・`+LEADS.map(k=>`${C[k].n} ${S.aff[k]}`).join('、');
+ $('#end').hidden=false;try{localStorage.removeItem('akcss')}catch(e){}}
+function ending(k){play([['nar','!—— 鏘鏘鏘！——']],()=>showEnd(k))}
+function finale(){play([['nar','三十天，就這樣過去了……']],()=>showEnd(S.lv>=3?'career':'alone'))}
+function save(){try{localStorage.setItem('akcss',JSON.stringify(S));toast('存檔成功')}catch(e){toast('這個瀏覽器無法存檔')}}
+function load(){try{const d=JSON.parse(localStorage.getItem('akcss'));if(!d)return toast('沒有找到存檔');S=d;job=S.job;$('#start').hidden=true;idle()}catch(e){toast('讀檔失敗')}}
+
+$('#ld').onclick=load;
+let phK=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){phK=b.dataset.ph;$('#phf').click()}});
+function savePh(){try{localStorage.setItem('akcss-ph',JSON.stringify(PH))}catch(e){toast('照片太大，關掉網頁後不會保留')}}
+$('#phf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!phK)return;const img=new Image();
+ img.onload=()=>{const cv=document.createElement('canvas');cv.width=360;cv.height=432;const g=cv.getContext('2d'),r=Math.max(360/img.width,432/img.height),w=img.width*r,h=img.height*r;
+  g.drawImage(img,(360-w)/2,Math.min(0,(432-h)/3),w,h);PH[phK]=cv.toDataURL('image/jpeg',.82);URL.revokeObjectURL(img.src);savePh();render();if(curPic===phK)setPic(phK);toast('照片換好了')};
+ img.onerror=()=>toast('這個檔案無法讀取');img.src=URL.createObjectURL(f)};
+$('#phReset').onclick=()=>{PH={};savePh();render();if(curPic)setPic(curPic);toast('已換回預設立繪')};
+$('#go').onclick=()=>{job=R(Object.keys(JOBS));fresh($('#nm').value.trim()||'陳家鳳',job);$('#start').hidden=true;
+ play([['nar','台北，一個下著大雨的夜晚。'],['nar','妳的阿爸欠了一屁股債，留下一張字條就跑了。家裡只剩妳跟阿母相依為命。'],['taoyi','囡仔，阿母沒用……讓妳吃苦了。'],
+  ['me','!阿母，妳放心！我一定會出人頭地，讓那些看衰我們的人，通通回來跪著求我們！'],['nar','隔天一早，妳到廟口求了一支籤，問自己的前途……'],['nar','!籤筒搖啊搖——鏘！'],['nar',`籤上寫著：「${JOBS[job].n}」。${JOBS[job].d}。`],['me',R(['好！不管做什麼，我都要做到最好！','這就是我的命……那我就跟命拚到底！'])],['nar','三十天後，妳的人生會是怎樣的結局？'],
+  ['nar','玩法：每天有早上、下午、晚上三個時段。上班賺錢升職，顧好體力和壓力，跟男主角約會、送禮。體力歸零會昏倒住院喔。']],idle)};
+$('#again').onclick=()=>{$('#end').hidden=true;$('#start').hidden=false};
+}
+</script>
+</body></html>
